@@ -4,8 +4,6 @@ PSQL="psql --username=freecodecamp --dbname=number_guess --no-align --tuples-onl
 
 START() {
   SECRET_NUMBER=$(( RANDOM % 1000 + 1 ))
-  # echo $SECRET_NUMBER
-
   GET_USER
   GUESS
 }
