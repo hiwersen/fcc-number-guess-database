@@ -20,7 +20,9 @@ GET_USER() {
   then
     CREATE_USER
   else
-    echo "Welcome back, $USERNAME! You have played <games_played> games, and your best game took <best_game> guesses."
+    GAMES_RESULT=$($PSQL "SELECT COUNT(game_id), MIN(number_of_guesses) FROM users LEFT JOIN games USING(user_id) WHERE user_id=$USER_ID;")
+    IFS='|' read -r GAMES_PLAYED BEST_GAME <<< $GAMES_RESULT
+    echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
   fi
 }
 
