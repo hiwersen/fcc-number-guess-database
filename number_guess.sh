@@ -7,6 +7,7 @@ START() {
   # echo $SECRET_NUMBER
 
   GET_USER
+  GUESS
 }
 
 GET_USER() {
@@ -35,7 +36,43 @@ CREATE_USER() {
   done
 
   echo "Welcome, $USERNAME! It looks like this is your first time here."
+}
 
+GUESS() {
+  echo "Guess the secret number between 1 and 1000:"
+  read GUESS_NUMBER
+
+  NUMBER_OF_GUESSES=1
+
+  until [[ $GUESS_NUMBER -eq $SECRET_NUMBER ]]
+  do
+
+    until [[ $GUESS_NUMBER =~ ^[0-9]+$ ]]
+    do
+      echo "That is not an integer, guess again:"
+      read GUESS_NUMBER
+    done
+
+    if [[ $GUESS_NUMBER -ne $SECRET_NUMBER ]]
+    then
+
+      if [[ $GUESS_NUMBER -gt $SECRET_NUMBER ]]
+      then
+        echo "It's lower than that, guess again:"
+        read GUESS_NUMBER
+      else
+        echo "It's higher than that, guess again:"
+        read GUESS_NUMBER
+      fi
+
+      (( NUMBER_OF_GUESSES++ ))
+    fi
+
+  done
+
+  echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
+
+  $PSQL "INSERT INTO games(number_of_guesses, user_id) VALUES($NUMBER_OF_GUESSES, $USER_ID);" > /dev/null
 }
 
 START
